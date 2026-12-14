@@ -19,7 +19,7 @@ azure-pipelines/deploy.yml             talwerk-deploy: after a merge, de_dev, th
 azure-pipelines/templates/             steps both pipelines share
 ```
 
-## How a change reaches production
+## How a change reaches production 
 
 1. Every change starts as an Azure Boards work item and lands on a branch, never on main.
 2. The pull request description says `Fixes AB#<id>`, which links the work item and closes it on merge.
