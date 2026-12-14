@@ -1,0 +1,7 @@
+resources:
+  dashboards:
+    talwerk_overview:
+      display_name: "Talwerk overview"
+      warehouse_id: ${var.warehouse_id}
+      dataset_catalog: ${var.catalog}
+      file_path: ../src/talwerk_overview.lvdash.json

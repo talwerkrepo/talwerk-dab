@@ -1,0 +1,47 @@
+# talwerk-deploy: runs after every merge to main.
+# Stage dev brings de_dev in line with main; stage prod waits for your approval on the talwerk-prod environment,
+# then deploys to de_prod as sp-talwerk-prod and runs the daily job once.
+trigger:
+  branches:
+    include:
+      - main
+
+pr: none
+
+pool:
+  vmImage: ubuntu-latest   # no Microsoft-hosted job yet? Use your self-hosted agent: replace this line with  name: Default
+
+stages:
+  - stage: dev
+    displayName: de_dev
+    variables:
+      - group: talwerk-dev
+    jobs:
+      - job: deploy
+        displayName: Deploy to de_dev
+        steps:
+          - checkout: self
+          - template: templates/bundle-steps.yml
+            parameters:
+              serviceConnection: sc-talwerk-dev
+              target: dev
+
+  - stage: prod
+    displayName: de_prod
+    dependsOn: dev
+    variables:
+      - group: talwerk-prod
+    jobs:
+      - deployment: deploy
+        displayName: Deploy to de_prod
+        environment: talwerk-prod   # its Approvals check is where you approve the release
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: self
+                - template: templates/bundle-steps.yml
+                  parameters:
+                    serviceConnection: sc-talwerk-prod
+                    target: prod
+                    runJob: true

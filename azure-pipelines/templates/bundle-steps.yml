@@ -1,0 +1,44 @@
+# Steps shared by both pipelines: install the Databricks CLI, then validate and deploy the bundle to one target,
+# signed in through an Azure Resource Manager service connection (workload identity federation, no secrets).
+# The variable group of the stage supplies DATABRICKS_HOST, DEPLOY_SP and ALERT_EMAIL as environment variables.
+parameters:
+  - name: serviceConnection
+    type: string
+  - name: target
+    type: string
+  - name: runJob
+    type: boolean
+    default: false
+
+steps:
+  - script: curl -fsSL https://raw.githubusercontent.com/databricks/setup-cli/main/install.sh | sh
+    displayName: Install the Databricks CLI
+    condition: eq(variables['Agent.OS'], 'Linux')   # a self-hosted Windows agent uses the CLI you installed with winget
+
+  - task: AzureCLI@2
+    displayName: Validate and deploy to ${{ parameters.target }}
+    inputs:
+      azureSubscription: ${{ parameters.serviceConnection }}
+      useGlobalConfig: true          # lets the Databricks CLI use the Azure CLI sign-in
+      scriptType: pscore
+      scriptLocation: inlineScript
+      inlineScript: |
+        $ErrorActionPreference = 'Stop'
+        $PSNativeCommandUseErrorActionPreference = $true
+        $vars = @("--var=deploy_sp=$env:DEPLOY_SP", "--var=alert_email=$env:ALERT_EMAIL")
+        databricks bundle validate -t ${{ parameters.target }} @vars
+        databricks bundle deploy -t ${{ parameters.target }} @vars
+
+  - ${{ if eq(parameters.runJob, true) }}:
+    - task: AzureCLI@2
+      displayName: Run talwerk_daily in ${{ parameters.target }}
+      inputs:
+        azureSubscription: ${{ parameters.serviceConnection }}
+        useGlobalConfig: true
+        scriptType: pscore
+        scriptLocation: inlineScript
+        inlineScript: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $vars = @("--var=deploy_sp=$env:DEPLOY_SP", "--var=alert_email=$env:ALERT_EMAIL")
+          databricks bundle run talwerk_daily -t ${{ parameters.target }} @vars

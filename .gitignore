@@ -1,0 +1,6 @@
+.databricks/
+*.pyc
+.DS_Store
+.vscode/
+# Filled-in copies of the setup scripts (real names, IDs, e-mail addresses) stay on your laptop
+*.local.sql

@@ -1,0 +1,47 @@
+# Talwerk basic POC as a Databricks Asset Bundle (now also called a Declarative Automation Bundle).
+# From Phase 3 only Azure Pipelines deploys it, signed in as a service principal:
+#   pull request     -> dev  (sp-talwerk-dev deploys the branch to de_dev and runs the daily job)
+#   merge to main    -> dev, then prod after your approval (sp-talwerk-prod deploys to de_prod)
+# The repository is public, so the workspace URL, the principals' IDs and your e-mail are not in it:
+# the pipelines set DATABRICKS_HOST and pass deploy_sp and alert_email from their variable groups.
+bundle:
+  name: talwerk
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Unity Catalog catalog the pipeline reads from and writes to
+    default: de_dev
+  warehouse_id:
+    description: SQL warehouse for the job's reconciliation check and the dashboard
+    lookup:
+      warehouse: wh-agent-2xs
+  deploy_sp:
+    description: Application (client) ID of the service principal that deploys this target and runs its job and pipeline. Set by the pipeline.
+  alert_email:
+    description: Address that gets an e-mail when the daily job fails. Set by the pipeline.
+
+targets:
+  dev:
+    # Deployed by sp-talwerk-dev from the PR check and after every merge. Not development mode:
+    # one shared copy, named "[dev] ...", with the daily schedule paused.
+    default: true
+    presets:
+      name_prefix: "[dev] "
+      trigger_pause_status: PAUSED
+    workspace:
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
+    run_as:
+      service_principal_name: ${var.deploy_sp}
+
+  prod:
+    # Deployed by sp-talwerk-prod after your approval. Runs daily at 06:30 (talwerk_job.yml).
+    mode: production
+    workspace:
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      catalog: de_prod
+    run_as:
+      service_principal_name: ${var.deploy_sp}

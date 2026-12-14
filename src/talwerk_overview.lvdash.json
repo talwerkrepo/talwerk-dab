@@ -1,0 +1,469 @@
+{
+  "datasets": [
+    {
+      "config": {
+        "dimensions": [
+          {
+            "expr": "source.*"
+          }
+        ],
+        "measures": [
+          {
+            "comment": "Represents the total number of rows in the dataset. Use this measure to count all",
+            "displayName": "Count",
+            "expr": "COUNT(*)",
+            "name": "count"
+          },
+          {
+            "displayName": "Commission book (USD)",
+            "expr": "SUM(commission_book_usd)",
+            "name": "total_commission_book_usd"
+          }
+        ],
+        "source": "gold.partner_monthly",
+        "version": "1.1"
+      },
+      "displayName": "partner_monthly",
+      "name": "ae66ec80"
+    },
+    {
+      "config": {
+        "dimensions": [
+          {
+            "expr": "entity_id"
+          },
+          {
+            "expr": "from_date"
+          },
+          {
+            "expr": "to_date"
+          },
+          {
+            "expr": "step"
+          },
+          {
+            "expr": "bucket"
+          }
+        ],
+        "measures": [
+          {
+            "displayName": "Amount (USD)",
+            "expr": "SUM(amount_usd)",
+            "name": "amount_usd"
+          }
+        ],
+        "source": "gold.growth_bridge",
+        "version": "1.1"
+      },
+      "displayName": "growth_bridge",
+      "name": "7ce35bd6"
+    },
+    {
+      "config": {
+        "dimensions": [
+          {
+            "expr": "entity_id"
+          },
+          {
+            "expr": "period"
+          },
+          {
+            "expr": "TO_DATE(period || '-01')",
+            "name": "period_month"
+          }
+        ],
+        "measures": [
+          {
+            "expr": "SUM(ams_commission_usd)",
+            "name": "ams_commission_usd"
+          },
+          {
+            "expr": "SUM(gl_commission_usd)",
+            "name": "gl_commission_usd"
+          },
+          {
+            "displayName": "Difference (USD)",
+            "expr": "SUM(difference_usd)",
+            "name": "difference_usd"
+          },
+          {
+            "expr": "SUM(gl_manual_usd)",
+            "name": "gl_manual_usd"
+          }
+        ],
+        "source": "gold.commission_recon",
+        "version": "1.1"
+      },
+      "displayName": "commission_recon",
+      "name": "b4c713bb"
+    },
+    {
+      "config": {
+        "dimensions": [
+          {
+            "expr": "source.*"
+          },
+          {
+            "expr": "TO_DATE(period || '-01')",
+            "name": "period_month"
+          }
+        ],
+        "measures": [
+          {
+            "comment": "Represents the total number of rows in the dataset. Use this measure to count all",
+            "displayName": "Count",
+            "expr": "COUNT(*)",
+            "name": "count"
+          },
+          {
+            "displayName": "Actual (USD)",
+            "expr": "SUM(actual_usd)",
+            "name": "total_actual_usd"
+          },
+          {
+            "displayName": "Budget (USD)",
+            "expr": "SUM(budget_usd)",
+            "name": "total_budget_usd"
+          }
+        ],
+        "source": "gold.pl_monthly",
+        "version": "1.1"
+      },
+      "displayName": "pl_monthly",
+      "name": "c68bfc8f"
+    }
+  ],
+  "pages": [
+    {
+      "displayName": "Untitled page",
+      "layout": [
+        {
+          "position": {
+            "height": 6,
+            "width": 6,
+            "x": 0,
+            "y": 0
+          },
+          "widget": {
+            "name": "book_by_month",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ae66ec80",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "expression": "`entity_id`",
+                      "name": "entity_id"
+                    },
+                    {
+                      "expression": "DATE_TRUNC(\"MONTH\", `snapshot_date`)",
+                      "name": "monthly(snapshot_date)"
+                    },
+                    {
+                      "expression": "MEASURE(`total_commission_book_usd`)",
+                      "name": "measure(total_commission_book_usd)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "data": {
+                "queryName": "main_query"
+              },
+              "encodings": {
+                "color": {
+                  "displayName": "Partner",
+                  "fieldName": "entity_id",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "x": {
+                  "displayName": "Month",
+                  "fieldName": "monthly(snapshot_date)",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "displayName": "Commission book (USD)",
+                  "fieldName": "measure(total_commission_book_usd)",
+                  "format": {
+                    "abbreviation": "compact",
+                    "currencyCode": "USD",
+                    "decimalPlaces": {
+                      "places": 1,
+                      "type": "max"
+                    },
+                    "type": "number-currency"
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Commission book by month per partner"
+              },
+              "version": 3,
+              "widgetType": "line"
+            }
+          }
+        },
+        {
+          "position": {
+            "height": 6,
+            "width": 6,
+            "x": 6,
+            "y": 0
+          },
+          "widget": {
+            "name": "growth_bridge",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "7ce35bd6",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "expression": "`entity_id`",
+                      "name": "entity_id"
+                    },
+                    {
+                      "expression": "`bucket`",
+                      "name": "bucket"
+                    },
+                    {
+                      "expression": "MEASURE(`amount_usd`)",
+                      "name": "measure(amount_usd)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "data": {
+                "queryName": "main_query"
+              },
+              "encodings": {
+                "color": {
+                  "displayName": "Partner",
+                  "fieldName": "entity_id",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "x": {
+                  "displayName": "Step",
+                  "fieldName": "bucket",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "displayName": "Amount (USD)",
+                  "fieldName": "measure(amount_usd)",
+                  "format": {
+                    "abbreviation": "compact",
+                    "currencyCode": "USD",
+                    "decimalPlaces": {
+                      "places": 1,
+                      "type": "max"
+                    },
+                    "type": "number-currency"
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Growth bridge steps per partner"
+              },
+              "version": 3,
+              "widgetType": "bar"
+            }
+          }
+        },
+        {
+          "position": {
+            "height": 6,
+            "width": 6,
+            "x": 0,
+            "y": 6
+          },
+          "widget": {
+            "name": "recon_difference",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "b4c713bb",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "expression": "`entity_id`",
+                      "name": "entity_id"
+                    },
+                    {
+                      "expression": "`period_month`",
+                      "name": "period_month"
+                    },
+                    {
+                      "expression": "MEASURE(`difference_usd`)",
+                      "name": "measure(difference_usd)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "data": {
+                "queryName": "main_query"
+              },
+              "encodings": {
+                "color": {
+                  "displayName": "Partner",
+                  "fieldName": "entity_id",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "x": {
+                  "displayName": "Month",
+                  "fieldName": "period_month",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "displayName": "Difference (USD)",
+                  "fieldName": "measure(difference_usd)",
+                  "format": {
+                    "abbreviation": "compact",
+                    "currencyCode": "USD",
+                    "decimalPlaces": {
+                      "places": 1,
+                      "type": "max"
+                    },
+                    "type": "number-currency"
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Monthly reconciliation difference (AMS vs GL)"
+              },
+              "version": 3,
+              "widgetType": "bar"
+            }
+          }
+        },
+        {
+          "position": {
+            "height": 6,
+            "width": 6,
+            "x": 6,
+            "y": 6
+          },
+          "widget": {
+            "name": "commission_vs_budget",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "c68bfc8f",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "expression": "`period_month`",
+                      "name": "period_month"
+                    },
+                    {
+                      "expression": "MEASURE(`total_actual_usd`)",
+                      "name": "measure(total_actual_usd)"
+                    },
+                    {
+                      "expression": "MEASURE(`total_budget_usd`)",
+                      "name": "measure(total_budget_usd)"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`pl_line` IN ('Commission income')"
+                    },
+                    {
+                      "expression": "`period_month` >= DATE'2026-01-01'"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "data": {
+                "queryName": "main_query"
+              },
+              "encodings": {
+                "x": {
+                  "displayName": "Month",
+                  "fieldName": "period_month",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fields": [
+                    {
+                      "displayName": "Actual",
+                      "fieldName": "measure(total_actual_usd)"
+                    },
+                    {
+                      "displayName": "Budget",
+                      "fieldName": "measure(total_budget_usd)"
+                    }
+                  ],
+                  "format": {
+                    "abbreviation": "compact",
+                    "currencyCode": "USD",
+                    "decimalPlaces": {
+                      "places": 1,
+                      "type": "max"
+                    },
+                    "type": "number-currency"
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Commission income vs budget"
+              },
+              "version": 3,
+              "widgetType": "bar"
+            }
+          }
+        }
+      ],
+      "layoutVersion": "GRID_V1",
+      "name": "ae771edb",
+      "pageType": "PAGE_TYPE_CANVAS"
+    }
+  ],
+  "uiSettings": {
+    "applyModeEnabled": false,
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    }
+  }
+}

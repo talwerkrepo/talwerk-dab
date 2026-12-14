@@ -1,0 +1,23 @@
+# talwerk-pr: the check on every pull request into main.
+# Deploys the branch to de_dev as sp-talwerk-dev and runs the daily job there, so the change is tested on real (synthetic) data.
+# It only has the dev service connection: a pull request can never reach de_prod.
+trigger: none
+
+pr:
+  branches:
+    include:
+      - main
+
+pool:
+  vmImage: ubuntu-latest   # no Microsoft-hosted job yet? Use your self-hosted agent: replace this line with  name: Default
+
+variables:
+  - group: talwerk-dev     # databricks_host, deploy_sp, alert_email
+
+steps:
+  - checkout: self
+  - template: templates/bundle-steps.yml
+    parameters:
+      serviceConnection: sc-talwerk-dev
+      target: dev
+      runJob: true

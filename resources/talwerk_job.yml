@@ -1,0 +1,27 @@
+# Lakeflow Job: refresh the pipeline, then check that the latest month reconciles. Emails on failure.
+resources:
+  jobs:
+    talwerk_daily:
+      name: talwerk_daily
+      description: Refreshes the Talwerk pipeline, then checks that the latest month's commission reconciles to the GL.
+      max_concurrent_runs: 1
+      schedule:
+        quartz_cron_expression: "0 30 6 * * ?"   # 06:30 every day
+        timezone_id: Asia/Kolkata
+        # No pause_status here: the dev target pauses the schedule through its presets, and prod runs daily.
+      email_notifications:
+        on_failure:
+          - ${var.alert_email}   # set by the pipeline; the job runs as a service principal, which has no mailbox
+      tasks:
+        - task_key: refresh_pipeline
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.talwerk_pipeline.id}
+        - task_key: recon_check
+          depends_on:
+            - task_key: refresh_pipeline
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ../src/sql/recon_check.sql
+            parameters:
+              catalog: ${var.catalog}

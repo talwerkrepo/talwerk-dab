@@ -1,0 +1,24 @@
+# Lakeflow Declarative Pipeline: landing files -> bronze -> silver -> gold, serverless, triggered (runs only when started)
+resources:
+  pipelines:
+    talwerk_pipeline:
+      name: talwerk_pipeline
+      catalog: ${var.catalog}
+      schema: silver
+      serverless: true
+      continuous: false
+      channel: CURRENT
+      configuration:
+        catalog_name: ${var.catalog}   # used as ${catalog_name} in the SQL (volume path, mask function)
+        as_of_date: "2026-11-30"       # the export date of the synthetic data
+      libraries:
+        - file:
+            path: ../src/pipeline/bronze.sql
+        - file:
+            path: ../src/pipeline/silver.sql
+        - file:
+            path: ../src/pipeline/gold.sql
+      event_log:                       # published to Unity Catalog, so the twin can read run history in Phase 4
+        catalog: ${var.catalog}
+        schema: ops
+        name: talwerk_pipeline_event_log
