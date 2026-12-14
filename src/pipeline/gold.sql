@@ -115,8 +115,11 @@ FROM (
 WHERE client_rank <= 10;
 
 CREATE OR REFRESH MATERIALIZED VIEW data_quality
-COMMENT 'Data-quality counts per partner, the same rules as the pipeline expectations. Synthetic Talwerk data.'
-AS SELECT entity_id, check_name, CAST(rows_flagged AS BIGINT) AS rows_flagged FROM (
+COMMENT 'Data-quality counts per partner, the same rules as the pipeline expectations. Columns: entity_id is the partner, check_name the rule, rows_flagged the number of rows that break it, as_of_date the as-of date the checks use (the pipeline''s as_of_date setting), refreshed_at when the pipeline last refreshed this table. Synthetic Talwerk data.'
+AS SELECT entity_id, check_name, CAST(rows_flagged AS BIGINT) AS rows_flagged,
+          DATE'${as_of_date}' AS as_of_date,
+          current_timestamp() AS refreshed_at
+FROM (
   SELECT entity_id, 'active contract past its end date' AS check_name,
          SUM(CASE WHEN status = 'active' AND end_date < DATE'${as_of_date}' THEN 1 ELSE 0 END) AS rows_flagged
   FROM silver.contracts GROUP BY entity_id
