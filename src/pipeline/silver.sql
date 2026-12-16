@@ -44,7 +44,7 @@ LEFT JOIN bronze.ref_insurers i ON instr(concat('|', i.name_variants, '|'), conc
 LEFT JOIN bronze.ref_product_map m ON m.entity_id = c.entity_id AND m.source_product_code = split_part(c.product, ' ', 1);
 
 CREATE OR REFRESH MATERIALIZED VIEW contract_snapshots (
-  CONSTRAINT known_status EXPECT (status IN ('active', 'notice_given')) ON VIOLATION FAIL UPDATE,
+  CONSTRAINT known_status EXPECT (status IN ('active', 'notice_given', 'suspended')) ON VIOLATION FAIL UPDATE,
   CONSTRAINT amounts_are_plain_numbers EXPECT (regexp_like(premium_text, '^-?[0-9]+[.][0-9]{2}$') AND regexp_like(commission_text, '^-?[0-9]+[.][0-9]{2}$')) ON VIOLATION FAIL UPDATE,
   CONSTRAINT premium_not_negative EXPECT (annual_net_premium_usd >= 0),
   CONSTRAINT product_mapped EXPECT (lob_code IS NOT NULL)
